@@ -1565,7 +1565,7 @@ function acNamed(n){const a=acMine();if(a&&a.auto&&n){a.name=n;delete a.auto;acS
 
 async function acBoot(){
  if(AC.cur&&/^u/.test(AC.cur)&&S.sample){AC.list=AC.list.filter(a=>a.id!==AC.cur);AC.cur='';LS='';acStore()}
- const id=AC.cur;acHead();if(!id&&!/^#party/.test(location.hash))acOpen('pick');
+ const id=AC.cur;acHead();if(!await acBring()&&!id&&!/^#party/.test(location.hash))acOpen('pick');
  fetch('posters.json').then(r=>r.ok?r.json():null).then(m=>{if(!m)return;PMAP=m;POSTERS=true;$$('.card').forEach(el=>posterOn(el,el.dataset.k));swatches();posterPanel()}).catch(()=>{});
  if(!/^u/.test(id)){
   const d=await acData();
@@ -1653,6 +1653,21 @@ $('#acB').addEventListener('click',e=>{const b=e.target.closest('[data-ac]');if(
  if(a==='name'){const n=$('#acN').value.trim(),m=acMine();if(n&&m){m.name=n;delete m.auto;acStore();ptyPut('filmder-party-me',null);acHead();acDraw()}}
  if(a==='del'){if(!b.classList.contains('arm')){b.classList.add('arm');b.textContent='Remove for good?';return}
   const id=AC.cur;try{localStorage.removeItem(acKey(id))}catch(x){}AC.list=AC.list.filter(x=>x.id!==id);AC.cur='';acStore();ptyPut(PTY_LS,null);ptyPut('filmder-party-me',null);acReload('#tonight')}});
+/* accounts carried over from the old address, packed into the part of the link that never leaves the browser.
+   Nothing is saved until the person agrees, since a link could come from anyone. */
+async function acBring(){
+ const m=location.hash.match(/^#bring=([\w-]+)$/);if(!m)return false;try{history.replaceState(null,'','#tonight')}catch(e){}
+ let L=[];try{const b=atob(m[1].replace(/-/g,'+').replace(/_/g,'/')),u=Uint8Array.from(b,c=>c.charCodeAt(0));
+  const o=JSON.parse(ptyDec.decode(await ptyPipe(u,new DecompressionStream('gzip'),2e7)));
+  L=(Array.isArray(o.list)?o.list:[]).slice(0,20).filter(a=>a&&/^(mia|[fu][a-z0-9]{1,16})$/.test(a.id)&&a.s&&typeof a.s==='object'&&a.s.films&&!a.s.sample).map(a=>{const x=norm(a.s);for(const k in x.films){const f=x.films[k];if(!f||typeof f!=='object')delete x.films[k];else if(f.u&&!/^https:\/\//.test(f.u))delete f.u}return{id:a.id,name:ptyStr(a.name,24),s:x}});
+  L.cur=L.some(a=>a.id===o.cur&&a.name)?o.cur:''}catch(e){L=[]}
+ acOpen('bring');const B=$('#acB');
+ if(!L.length){B.innerHTML='<div class="panel"><h2 class="big">Couldn\'t bring it over</h2><p>The saved accounts didn\'t come through. Go back to the old page and try the code instead.</p></div>';return true}
+ const has=L.filter(a=>AC.list.some(x=>x.id===a.id));
+ B.innerHTML=`<div class="panel"><h2 class="big">Bring your Filmder here</h2><p>From the old address: <b>${L.map(a=>esc(a.name||'your lists')).join(', ')}</b>.</p>${has.length?`<p>This replaces what's here for ${has.map(a=>esc(a.name)).join(', ')}.</p>`:''}<p class="ptyerr" id="acMsg" role="alert"></p><button class="btn red wide" id="acTake">Bring ${L.length>1?'them':'it'} over</button></div>`;
+ $('#acTake').onclick=()=>{try{for(const a of L)localStorage.setItem(acKey(a.id),JSON.stringify(acPack(a.s)))}catch(e){$('#acMsg').textContent='There isn\'t enough room on this phone. Remove an account nobody uses here first.';return}
+  L.forEach(a=>{if(!a.name)return;const x=AC.list.find(x=>x.id===a.id);if(x)x.name=a.name;else AC.list.push({id:a.id,name:a.name})});if(L.cur)AC.cur=L.cur;acStore();ptyPut('filmder-party-me',null);acReload('#tonight')};
+ return true}
 addEventListener('keydown',e=>{if(!$('#ac').hidden&&e.key.startsWith('Arrow'))e.stopPropagation()},true);
 
 retaste();route();renderAll();deal();posterPanel();
