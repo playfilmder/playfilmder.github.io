@@ -1693,12 +1693,22 @@ document.head.appendChild(Object.assign(document.createElement('style'),{textCon
 .aclist button:hover,.aclist .on{border-color:var(--gold)}.aclist small{display:block;font-size:14px;font-weight:400;color:var(--mute)}
 .aclist i{flex:none;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(160deg,var(--gold),#a5341f);color:#2e1a02;font:400 22px/1 Anton,Impact,sans-serif;text-transform:uppercase}
 .acbtn{margin-top:8px;min-height:44px;padding:6px 14px 6px 8px;display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:22px;background:rgb(12 5 4/.7);color:var(--cream);font:inherit;font-weight:700;cursor:pointer}
-.acbtn i{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--gold);color:#2e1a02;font:400 16px/1 Anton,Impact,sans-serif;text-transform:uppercase}.brand .acbtn small{font:400 14px/1 inherit;font-family:inherit;letter-spacing:0;text-transform:none;margin:0;color:var(--mute)}`}));
+.acbtn i{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--gold);color:#2e1a02;font:400 16px/1 Anton,Impact,sans-serif;text-transform:uppercase}.brand .acbtn small{font:400 14px/1 inherit;font-family:inherit;letter-spacing:0;text-transform:none;margin:0;color:var(--mute)}
+.aclist i.pic,.acbtn i.pic{border:2px solid var(--gold)}.aclist i.pic{width:52px;height:52px}.aclist i[data-ac]{cursor:pointer}
+.pk{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:18px 0}.pk button{aspect-ratio:1;border-radius:50%;border:2px solid #fff3;padding:0;cursor:pointer;display:block;width:100%}
+.pk button.sel{border:3px solid var(--gold);box-shadow:0 0 0 3px #e9b54a55}.pk button.let{display:grid;place-items:center;background:linear-gradient(160deg,var(--gold),#a5341f);color:#2e1a02;font:400 30px/1 Anton,Impact,sans-serif;text-transform:uppercase}`}));
 document.body.insertAdjacentHTML('beforeend','<section class="pty" id="ac" hidden aria-label="Accounts"><div class="ptyh"><b>Filmder</b><button class="btn ghost" id="acX">Close</button></div><div class="ptyb" id="acB"></div></section>');
 $('#src').insertAdjacentHTML('afterend','<button class="acbtn" id="acBtn" hidden></button>');
 $('#acBtn').onclick=()=>acOpen('pick');
-const acDot=n=>`<i aria-hidden="true">${esc([...String(n)][0]||'?')}</i>`;
-function acHead(){const b=$('#acBtn');b.hidden=!AC.cur;if(AC.cur)b.innerHTML=`${acDot(acName())}<span>${esc(acName())}</span> <small>Switch</small>`}
+const AC_PICS={mia:['mmd1HnuvAzFc4iuVJcnBrhDNEKr 54.4% 50.0%/185%','6oaL4DP75yABrd5EbC4H2zq5ghc 62.2% 0.0%/329%','4H3BBZLUGpAm9MsIc2p5uSN5MZC 44% 0%/200%','oMUUgq6qgtdq1Uw0YPQHk89ozuM 51.9% 0.0%/207%','shNwAiBhRufO0r0tNXXzxHLK4L0 82.4% 0.0%/261%','4G3V64uM9ZdxWOWozJMGPr5Mrwn 53.3% 0.0%/254%','rCzIkO93CHULAUbRyGShvActNua 50.0% 0.0%/198%','ksq40uVBg0B5dKnLY8hsEV7wo7T 60.5% 0.0%/234%','mskVzL0Fsi1d4CBdMCJVWmyxeeZ 52.1% 0.0%/189%','2Ojw5dRcFZ6XeMNGl6TXZ9DHCjK 57.2% 17.4%/329%','9A6gzq94W5ojnSihahA5cSvFmYH 11% 50%/200%','iQbnudkJYO6idijMSoatSPmfjek 54.2% 100.0%/189%'],
+ f1:['osqQAzEFPK4IJPrx4HnHN7Gq5jH 67.4% 3.5%/220%','9Fs9oONsUDi5Lr7sl8UgrzneLX4 23.9% 0.0%/287%','4H3BBZLUGpAm9MsIc2p5uSN5MZC 44% 0%/200%','frM7tvt49DjYJx5TW7GSDyRogEw 38.1% 0.0%/202%','6z14tV1ijvf0QJ6RgUeapKTCny8 41.3% 0.0%/207%','AlEDGYaThM7dQXwCeQesRympdF5 4.3% 50.0%/185%','9cVMdXkSZlt4G9KiNMQgJZLWSty 57.3% 56.2%/262%'],
+ fmxaa86p6:['cOGysF4SXauEKz18mFGmkZW6O2T 38.9% 0.0%/269%','hw1CwteUFGjcWXwjGhKk8UJpWeA 50.0% 0.0%/198%','4H3BBZLUGpAm9MsIc2p5uSN5MZC 44% 0%/200%','iQbnudkJYO6idijMSoatSPmfjek 54.2% 100.0%/189%','pfM83zuHVsP1ydF9G5mu2q6nei4 71.2% 100.0%/189%','hoU92E17UFQMybkwyAhwpaHnQk3 50.0% 100.0%/198%','ne0nHwHRd9PDF8YXK2IaxzujbHQ 35.7% 0.0%/269%','1Lw01MQIH2fnsDuHm2M79PqSzdD 33.8% 100.0%/198%'],
+ fmxkoi20e:['mFIouj29ptl67iokDp9wZCH5nCJ 45.2% 0.0%/269%','cMoiIk3tD6qshxccYRjjym7l5YV 71.8% 0.0%/222%','naOfWzXb82n4gbVxQ3LZ13PnLPd 59.5% 0.0%/212%','lVy5Zqcty2NfemqKYbVJfdg44rK 52.8% 14.9%/344%','49fzLedFVKgGgFChLMuulDJBY1c 50.0% 29.3%/290%','9GvkG25tCCCLSXqPRUHUC6VKxed 30.4% 100.0%/185%','5RhMEtJkwOJuUvBsaZNUy49IUoD 48.2% 19.0%/220%']};
+/* account pictures: a character from a film the person rated 5 stars or liked. The choice is kept in this browser; -1 means the plain letter */
+const AC_PK='filmder-pics',acPics=id=>AC_PICS[id]||[],acPicN=id=>{let m={};try{m=JSON.parse(localStorage.getItem(AC_PK))||{}}catch(e){}const n=id in m?m[id]:0;return n>=0&&n<acPics(id).length?n:-1},
+ acPicBg=v=>{const [f,...p]=v.split(' ');return `url(https://image.tmdb.org/t/p/w780/${f}.jpg) ${p.join(' ')} auto no-repeat`};
+const acDot=(n,id,tap)=>{const i=acPicN(id),t=tap?' data-ac="pic"':'';return i<0?`<i aria-hidden="true"${t}>${esc([...String(n)][0]||'?')}</i>`:`<i aria-hidden="true" class="pic"${t} style="background:${acPicBg(acPics(id)[i])}"></i>`};
+function acHead(){const b=$('#acBtn');b.hidden=!AC.cur;if(AC.cur)b.innerHTML=`${acDot(acName(),AC.cur)}<span>${esc(acName())}</span> <small>Switch</small>`}
 function acOpen(s){$('#ac').hidden=false;document.body.style.overflow='hidden';acScr=s;acDraw();
  /* an account made here doesn't load the bundled people until the list is opened */
  if(s==='pick'&&!ACD&&/^u/.test(AC.cur))acData().then(d=>{if(!d)return;ACD=d;if(acScr==='pick'&&document.activeElement!==$('#acN'))acDraw()})}
@@ -1707,11 +1717,11 @@ $('#acX').onclick=()=>{if(acScr==='pick')acHide();else{acStopNet();acOpen('pick'
 function acDraw(){
  const B=$('#acB'),X=$('#acX');X.textContent=acScr==='pick'?'Close':'Back';X.hidden=acScr==='pick'&&!AC.cur;$('#ac').scrollTop=0;
  if(acScr==='pick'){
-  const on=AC.list,more=acBundled().filter(b=>!on.some(a=>a.id===b.id)),li=(a,t)=>`<li><button data-ac="go" data-id="${esc(a.id)}" class="${a.id===AC.cur?'on':''}">${acDot(a.name)}<span>${esc(a.name)}<small>${t}</small></span></button></li>`;
+  const on=AC.list,more=acBundled().filter(b=>!on.some(a=>a.id===b.id)),li=(a,t)=>`<li><button data-ac="go" data-id="${esc(a.id)}" class="${a.id===AC.cur?'on':''}">${acDot(a.name,a.id,a.id===AC.cur&&acPics(a.id).length)}<span>${esc(a.name)}</span></button></li>`;
   B.innerHTML=`<h2 class="big">Who's using Filmder?</h2><p>Everyone has their own watchlist, ratings and suggestions.</p>
   <ul class="aclist">${on.map(a=>li(a,a.id===AC.cur?'Open now':'On this phone')).join('')}${more.map(a=>li(a,'Lists ready to open')).join('')}</ul>
   <button class="btn red wide" data-ac="new" style="margin-top:0">New account</button><button class="btn ghost wide" data-ac="get" style="margin-top:10px">Bring my account from another phone</button>
-  ${AC.cur?`<div class="panel" style="margin-top:26px"><h3 style="margin-top:0">${esc(acName())}'s account</h3><label for="acN">Name</label><div class="mrow"><input id="acN" maxlength="24" value="${esc(acName())}"><button class="btn ghost" data-ac="name">Save name</button></div><div class="srow"><button class="btn ghost" data-ac="send">Move to another phone</button><button class="btn ghost" data-ac="del">Remove from this phone</button></div></div>`:''}
+  ${AC.cur?`<div class="panel" style="margin-top:26px"><h3 style="margin-top:0">${esc(acName())}'s account</h3><label for="acN">Name</label><div class="mrow"><input id="acN" maxlength="24" value="${esc(acName())}"><button class="btn ghost" data-ac="name">Save name</button></div><div class="srow">${acPics(AC.cur).length?'<button class="btn ghost" data-ac="pic">Change picture</button>':''}<button class="btn ghost" data-ac="send">Move to another phone</button><button class="btn ghost" data-ac="del">Remove from this phone</button></div></div>`:''}
   <p class="hint">Accounts are saved in this browser, with no password, so anyone using this phone can open them.</p>`}
  if(acScr==='new'){
   B.innerHTML=`<form class="panel" id="acF"><h2 class="big">New account</h2><label for="acNm">Your name</label><input id="acNm" maxlength="24" autocomplete="given-name">
@@ -1724,12 +1734,17 @@ function acDraw(){
    b.disabled=true;b.textContent='Setting up your account…';M.textContent='';
    try{await acCreate(n,fs);ptyPut(PTY_LS,null);acReload(fs?'#tonight':'#discover')}
    catch(x){b.disabled=false;b.textContent='Create my account';M.textContent=x&&x.code==='full'?'There isn\'t enough room on this phone for another account. Remove one nobody uses here first.':'That file didn\'t look like a Letterboxd export. Use the ZIP from Settings, Data, Export your data.'}}}
+ if(acScr==='pic'){const id=AC.cur,L=acPics(id);let sel=acPicN(id);
+  B.innerHTML=`<h2 class="big">Your picture</h2><p>Characters from films you rated 5 stars${id==='fmxaa86p6'?'':' and liked'}.</p><div class="pk" role="radiogroup" aria-label="Your picture">${L.map((v,i)=>`<button type="button" role="radio" aria-label="Picture ${i+1}" data-i="${i}" style="background:${acPicBg(v)}"></button>`).join('')}<button type="button" role="radio" class="let" aria-label="The first letter of your name" data-i="-1">${esc([...acName()][0]||'?')}</button></div><button class="btn red wide" id="acPS">Save</button>`;
+  const mark=()=>B.querySelectorAll('.pk button').forEach(b=>{const on=+b.dataset.i===sel;b.classList.toggle('sel',on);b.setAttribute('aria-checked',on)});mark();
+  B.querySelector('.pk').onclick=e=>{const b=e.target.closest('button');if(b){sel=+b.dataset.i;mark()}};
+  $('#acPS').onclick=()=>{let m={};try{m=JSON.parse(localStorage.getItem(AC_PK))||{}}catch(e){}m[id]=sel;try{localStorage.setItem(AC_PK,JSON.stringify(m))}catch(e){}acHead();acOpen('pick')}}
  if(acScr==='send'){B.innerHTML=`<div class="panel"><h2 class="big">Move to another phone</h2><p>On the other phone, open Filmder, choose <b>Bring my account from another phone</b>, and type this code.</p><div class="ptycode" id="acCode">······</div><p class="ptystat" id="acMsg" role="status">Making a code…</p><p class="hint">This sends a copy of your lists, ratings and swipes, encrypted on the way. After that each phone keeps its own copy, so changes on one don't show up on the other. Your TMDB key isn't sent.</p></div>`;acSend()}
  if(acScr==='get'){B.innerHTML=`<form class="panel" id="acF"><h2 class="big">Bring my account</h2><p>On the phone that has your account, tap your name at the top, then <b>Move to another phone</b>. Type the code it shows.</p><label for="acC">Code</label><input id="acC" class="ptyin" maxlength="6" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABC123"><p class="ptystat" id="acMsg" role="status" style="margin-top:14px"></p><button class="btn red wide">Find my account</button></form>`;
   $('#acF').onsubmit=e=>{e.preventDefault();const c=ptyCode($('#acC').value);if(!c){$('#acMsg').textContent='That code doesn\'t look right. It\'s 6 letters and numbers.';return}acFetch(c)}}}
 $('#acB').addEventListener('click',e=>{const b=e.target.closest('[data-ac]');if(!b)return;const a=b.dataset.ac;
  if(a==='go'){const id=b.dataset.id;if(id===AC.cur){acHide();return}const x=[...AC.list,...acBundled()].find(x=>x.id===id);if(x)acGo(id,x.name)}
- if(a==='new'||a==='get'||a==='send')acOpen(a);
+ if(a==='new'||a==='get'||a==='send'||a==='pic')acOpen(a);
  if(a==='name'){const n=$('#acN').value.trim(),m=acMine();if(n&&m){m.name=n;delete m.auto;acStore();ptyPut('filmder-party-me',null);acHead();acDraw()}}
  if(a==='del'){if(!b.classList.contains('arm')){b.classList.add('arm');b.textContent='Remove for good?';return}
   const id=AC.cur;try{localStorage.removeItem(acKey(id))}catch(x){}AC.list=AC.list.filter(x=>x.id!==id);AC.cur='';acStore();ptyPut(PTY_LS,null);ptyPut('filmder-party-me',null);acReload('#tonight')}});
