@@ -205,6 +205,13 @@ input:focus,select:focus{border-color:var(--gold);outline:none;box-shadow:0 0 0 
 .ph{height:130px;margin:-20px -20px 18px;border-radius:13px 13px 0 0;background:linear-gradient(180deg,transparent 40%,#230d0b),var(--ph) var(--pp,center)/cover;border-bottom:1px solid #4a271c}
 .mbox .ph{margin:-22px -22px 16px;height:150px;border-radius:17px 17px 0 0;background:linear-gradient(180deg,transparent 50%,#170907),var(--ph) var(--pp,center)/cover}
 .hero{min-height:190px;display:flex;align-items:flex-end;padding:22px 24px;margin-bottom:14px;border-radius:14px;border:1px solid #4a271c;background:linear-gradient(90deg,rgb(14 5 3/.92) 0,rgb(14 5 3/.55) 55%,rgb(14 5 3/.15)),var(--ph) center/cover;box-shadow:0 18px 40px -24px #000}
+.hero.life{min-height:0;padding:26px 24px 20px}.lifein{width:100%;max-width:640px}
+.life .lab{font:400 13px/1 Anton,Impact,sans-serif;letter-spacing:.3em;text-transform:uppercase;color:var(--gold);margin-bottom:8px}
+.life .ldir{font:400 clamp(19px,3.4vw,26px)/1.2 Anton,Impact,sans-serif;letter-spacing:.03em;text-transform:uppercase;color:var(--gold);margin:8px 0 14px;text-shadow:0 2px 12px #000}
+.life .lfact{margin:0 0 14px;max-width:46ch;color:var(--cream);text-shadow:0 1px 8px #000}
+.life .lrow{display:flex;justify-content:space-between;align-items:center;gap:12px;border-top:1px solid rgb(234 176 74/.35);padding-top:12px}
+.life .lrow[hidden]{display:none}.life .lrow b{display:block;font:400 clamp(18px,3vw,22px)/1.1 Anton,Impact,sans-serif;color:var(--cream)}.life .lrow span{font-size:13px;color:#d8c6a0}
+.life .lmsg{margin:8px 0 0;font-size:13px;color:#d8c6a0}.life .lmsg:empty{display:none}
 .hero h2.big{margin:0;max-width:22ch;text-shadow:0 2px 18px rgb(0 0 0/.8)}
 .msg{background:linear-gradient(rgb(15 6 4/.8),rgb(15 6 4/.9)),url(img/sleep.jpg) center/cover}
 .seats{height:clamp(140px,22vw,240px);background:linear-gradient(180deg,var(--bg),rgb(18 8 6/.2) 55%,rgb(18 8 6/.5)),url(img/floor.jpg) 50% 20%/cover;margin-top:-30px}
@@ -312,7 +319,7 @@ body:has(#v-import:not([hidden])) .backdrop{--bgi:url(img/bg-import.jpg);--bgp:5
 </section>
 
 <section id="v-taste" class="view wrap" hidden>
- <div class="hero" style="--ph:url(img/reels.jpg)"><h2 class="big" id="tasteH">Your taste</h2></div>
+ <div class="hero life" style="--ph:url(img/reels.jpg)"><div class="lifein"><div class="lab" id="lifeL"></div><h2 class="big" id="tasteH">Your taste</h2><div class="ldir" id="lifeD"></div><p class="lfact" id="lifeF"></p><div class="lrow" id="lifeR" hidden><div><b id="lifeT"></b><span id="lifeS"></span></div><button class="btn red" id="lifeShare">Share</button></div><p class="lmsg" id="lifeM" role="status"></p></div></div>
  <p class="hint" id="tasteM"></p>
  <div class="panel most"><h3>What you watch most</h3><p class="hint" id="tmostH"></p><div id="tmost" class="bars most"></div></div>
  <div class="tcols">
@@ -875,12 +882,77 @@ function renderGroupTaste(M){
   `<p class="hint">Averaged across ${names(M.map(m=>m.name==='You'?'you':m.name))}.${split.length?' Split on '+esc(split.join('; '))+'.':''} Group match scores drop when you disagree.</p>`}
 
 /* taste page */
+/* "your life is a ... movie": from likes and watched films. Genre, country and director are the ones whose films you
+   like most often (with a few films at least, so one lucky film can't decide), then one fun fact and your watch time. */
+const LCN={USA:'American',UK:'British',France:'French',Italy:'Italian',Israel:'Israeli',Japan:'Japanese','South Korea':'Korean',Korea:'Korean',Germany:'German','West Germany':'German','East Germany':'German',Spain:'Spanish','Hong Kong':'Hong Kong',China:'Chinese',Taiwan:'Taiwanese',Canada:'Canadian',Australia:'Australian',Mexico:'Mexican',Sweden:'Swedish',Denmark:'Danish',Norway:'Norwegian',Finland:'Finnish',Iceland:'Icelandic',Iran:'Iranian',India:'Indian',Brazil:'Brazilian',Argentina:'Argentine',Ireland:'Irish',Belgium:'Belgian',Netherlands:'Dutch',Poland:'Polish',USSR:'Soviet','Soviet Union':'Soviet',Russia:'Russian',Romania:'Romanian',Hungary:'Hungarian',Czechoslovakia:'Czechoslovak','Czech Republic':'Czech',Czechia:'Czech',Greece:'Greek',Turkey:'Turkish','New Zealand':'New Zealand',Switzerland:'Swiss',Austria:'Austrian',Portugal:'Portuguese',Thailand:'Thai',Philippines:'Filipino',Chile:'Chilean',Colombia:'Colombian',Senegal:'Senegalese',Palestine:'Palestinian',Lebanon:'Lebanese',Egypt:'Egyptian','South Africa':'South African',Cuba:'Cuban',Georgia:'Georgian',Yugoslavia:'Yugoslav',Serbia:'Serbian',Ukraine:'Ukrainian',Indonesia:'Indonesian',Vietnam:'Vietnamese',Nigeria:'Nigerian',Peru:'Peruvian',Bulgaria:'Bulgarian',Croatia:'Croatian',Estonia:'Estonian',Lithuania:'Lithuanian',Latvia:'Latvian',Slovakia:'Slovak',Slovenia:'Slovenian',Bosnia:'Bosnian',Morocco:'Moroccan',Tunisia:'Tunisian',Algeria:'Algerian',Jordan:'Jordanian',Syria:'Syrian',Iraq:'Iraqi',Pakistan:'Pakistani',Bangladesh:'Bangladeshi',Malaysia:'Malaysian',Singapore:'Singaporean',Venezuela:'Venezuelan',Uruguay:'Uruguayan'};
+const LGN={Animation:'animated movie',Documentary:'documentary',History:'historical movie',Western:'western','Sci-Fi':'sci-fi movie'},LGP={Comedy:'comedies',Drama:'dramas',Thriller:'thrillers',Romance:'romances',Documentary:'documentaries',Western:'westerns',Mystery:'mysteries',Animation:'animated films','Sci-Fi':'sci-fi films'};
+function lifeData(){
+ const seen=[],liked=[];for(const k in S.films){const f=S.films[k];if(f.w||k in S.rated){seen.push(f);if(f.lk)liked.push(f)}}
+ const nw=seen.length,nl=liked.length,ok=seen.filter(f=>f.ok),lok=liked.filter(f=>f.ok);if(S.sample||nw<10||ok.length<10)return{nw,none:true};
+ const dirs=f=>String(f.d||'').split(/\s*,\s*/).filter(x=>x&&x!=='Unknown'),cn=f=>f.c&&f.c!=='Unknown'?[f.c]:[],dec=f=>f.y?[decade(+f.y)]:[],sub=f=>f.l&&f.l!=='Unknown'?[f.l==='English'?'en':'x']:[];
+ const tally=(fn,L)=>{const m=new Map();L.forEach(f=>fn(f).forEach(x=>m.set(x,(m.get(x)||0)+1)));return m};
+ const stat=fn=>{const w=tally(fn,ok),l=tally(fn,lok);return[...w].map(([x,n])=>({x,n,l:l.get(x)||0,p:(l.get(x)||0)/n}))};
+ /* by share of likes; with too few likes, by what you watch most */
+ const sur=v=>v.split(' ').pop()+' '+v,by=(a,b)=>sur(a.x).localeCompare(sur(b.x)),best=(fn,mw,ml)=>{const a=stat(fn),q=a.filter(o=>o.n>=mw&&o.l>=ml).sort((a,b)=>b.p-a.p||b.l-a.l||b.n-a.n||by(a,b));return q[0]||a.sort((a,b)=>b.n-a.n||by(a,b))[0]};
+ const G=best(f=>f.g||[],10,3),C=best(cn,6,3),D=best(dirs,4,3);
+ const adj=C&&LCN[C.x],gw=G?(LGN[G.x]||G.x.toLowerCase()+' movie'):'movie',head=adj?`${adj} ${gw}`:gw,art=/^[aeiou]/i.test(head)?'an':'a';
+ /* the fun fact: the most striking of a few kinds */
+ const pc=x=>Math.round(100*x),rate=nl/nw,F=[];
+ const ds=stat(dec).filter(o=>o.n>=10);if(ds.length>1&&nl>=10){const most=ds.slice().sort((a,b)=>b.n-a.n)[0],top=ds.slice().sort((a,b)=>b.p-a.p)[0];
+  if(top.x!==most.x&&pc(top.p)-pc(most.p)>=30)F.push([1,`You liked ${pc(top.p)}% of the ${top.x} films you watched, and ${pc(most.p)}% of the ${most.x} ones. You still watched ${most.n} of those.`])}
+ const ex=nl>=10?stat(dirs).filter(o=>!o.l&&o.n>=5).sort((a,b)=>b.n-a.n)[0]:null;
+ if(ex)F.push([ex.n>=10?2:5,`You watched ${ex.n} ${ex.x} films and liked none of them. Why do you keep going back?`]);
+ const gm=nl>=10?stat(f=>f.g||[]).sort((a,b)=>b.n-a.n)[0]:null;
+ if(gm&&gm.n>=200&&gm.p<=lok.length/ok.length)F.push([3,`You watched ${gm.n} ${LGP[gm.x]||gm.x.toLowerCase()+' films'} and liked only ${pc(gm.p)}% of them. Is that really your favourite?`]);
+ const sb=stat(sub).find(o=>o.x==='x'),sw=sb?sb.n/ok.length:0,sl=sb&&lok.length?sb.l/lok.length:0;
+ if(sb&&sb.l>=10&&sl>=2*sw)F.push([4,`Only ${pc(sw)}% of what you watch has subtitles, but ${pc(sl)}% of what you like does. Read more, scroll less.`]);
+ F.push([9,nl?`You liked 1 in ${Math.max(1,Math.round(nw/nl))} films you watched. Tough crowd.`:`You've watched ${nw.toLocaleString()} films and liked none of them. Not even one?`]);
+ const fact=F.sort((a,b)=>a[0]-b[0])[0][1];
+ /* watch time: films with a known runtime, scaled up for the few without one */
+ const rts=seen.map(f=>+f.rt||0).filter(x=>x>0),mins=rts.length?rts.reduce((a,b)=>a+b,0)*nw/rts.length:0,days=mins/1440;
+ const time=days>=2?`${Math.round(days).toLocaleString()} days of your life`:`${Math.max(1,Math.round(mins/60))} hours of your life`;
+ return{nw,art,head,dir:D?D.x:'',fact,time,sub:`watching ${nw.toLocaleString()} films, nonstop`}}
+let LIFE=null;
+function renderLife(){
+ const L=LIFE=lifeData();$('#lifeM').textContent='';
+ if(L.none){$('#lifeL').textContent='';$('#tasteH').textContent='Your taste';$('#lifeD').textContent='';$('#lifeF').textContent=S.sample?'Import your Letterboxd export to find out what movie your life is.':'Watch a few more films, or load your Letterboxd export, to find out what movie your life is.';$('#lifeR').hidden=true;return}
+ $('#lifeL').textContent=`Your life is ${L.art}`;$('#tasteH').textContent=L.head;$('#lifeD').textContent=L.dir?`directed by ${L.dir}`:'';$('#lifeF').textContent=L.fact;
+ $('#lifeT').textContent=L.time;$('#lifeS').textContent=L.sub;$('#lifeR').hidden=false}
+/* the same card as a picture, to send to friends */
+async function lifePic(){
+ const L=LIFE,W=1080,H=1350,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
+ try{await Promise.all(['400 120px Anton','400 60px Limelight','400 40px "DM Sans"'].map(f=>document.fonts.load(f)))}catch(e){}
+ x.fillStyle='#120806';x.fillRect(0,0,W,H);
+ const img=await new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src='img/reels.jpg'});
+ if(img){const sc=Math.max(W/img.width,H/img.height);x.globalAlpha=.9;x.drawImage(img,(W-img.width*sc)/2,(H-img.height*sc)/2,img.width*sc,img.height*sc);x.globalAlpha=1}
+ let g=x.createLinearGradient(0,0,W,0);g.addColorStop(0,'rgba(14,5,3,.95)');g.addColorStop(.7,'rgba(14,5,3,.7)');g.addColorStop(1,'rgba(14,5,3,.45)');x.fillStyle=g;x.fillRect(0,0,W,H);
+ const wrap=(t,font,max)=>{x.font=font;const out=[];let line='';t.split(' ').forEach(w=>{const tr=line?line+' '+w:w;if(x.measureText(tr).width>max&&line){out.push(line);line=w}else line=tr});if(line)out.push(line);return out};
+ const P=90,M=W-2*P;let y=210;x.textBaseline='alphabetic';
+ x.fillStyle='#eab04a';x.font='400 40px Anton, Impact, sans-serif';try{x.letterSpacing='12px'}catch(e){}x.fillText(`YOUR LIFE IS ${L.art.toUpperCase()}`,P,y);try{x.letterSpacing='0px'}catch(e){}
+ y+=40;let size=150,lines;do{lines=wrap(L.head.toUpperCase(),`400 ${size}px Anton, Impact, sans-serif`,M);size-=10}while(lines.length>3&&size>80);size+=10;
+ x.fillStyle='#f3e6c4';x.shadowColor='rgba(0,0,0,.8)';x.shadowBlur=30;lines.forEach(l=>{y+=size*1.02;x.fillText(l,P,y)});
+ if(L.dir){x.fillStyle='#eab04a';wrap(`DIRECTED BY ${L.dir.toUpperCase()}`,'400 58px Anton, Impact, sans-serif',M).forEach((l,i)=>{y+=i?66:96;x.fillText(l,P,y)})}
+ x.shadowBlur=14;x.fillStyle='#f3e6c4';y+=40;wrap(L.fact,'400 42px "DM Sans", sans-serif',M).forEach(l=>{y+=60;x.fillText(l,P,y)});
+ x.shadowBlur=0;y+=60;x.fillStyle='rgba(234,176,74,.45)';x.fillRect(P,y,M,3);
+ x.fillStyle='#f3e6c4';x.font='400 70px Anton, Impact, sans-serif';y+=100;x.fillText(L.time.toUpperCase(),P,y);
+ x.fillStyle='#d8c6a0';x.font='400 38px "DM Sans", sans-serif';y+=56;x.fillText(L.sub,P,y);
+ x.fillStyle='#ffe9e4';x.shadowColor='#ff2a2a';x.shadowBlur=24;x.font='400 64px Limelight, serif';x.fillText('Filmder',P,H-90);x.shadowBlur=0;
+ x.fillStyle='#d8c6a0';x.font='400 32px "DM Sans", sans-serif';x.textAlign='right';x.fillText('playfilmder.github.io',W-P,H-96);
+ return new Promise((res,rej)=>{try{c.toBlob(b=>b?res(b):rej(new Error('blob')),'image/png')}catch(e){rej(e)}})}
+$('#lifeShare').onclick=async()=>{const m=$('#lifeM'),b=$('#lifeShare');if(!LIFE||LIFE.none)return;b.disabled=true;m.textContent='Making your picture…';
+ try{const blob=await lifePic(),name='filmder-my-life.png',file=new File([blob],name,{type:'image/png'});
+  const dl=window.claude&&window.claude.use?await window.claude.use('downloads').catch(()=>null):null;
+  if(dl){try{await dl.save({filename:name,data:blob});m.textContent='Saved. Send it to your friends.'}catch(e){m.textContent=e&&e.code==='declined'?'':'Couldn\'t save the picture here.'}}
+  else if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:'My life as a movie',text:`My life is ${LIFE.art} ${LIFE.head}${LIFE.dir?', directed by '+LIFE.dir:''}.`});m.textContent=''}catch(e){m.textContent=''}}
+  else{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);m.textContent='Saved to your downloads.'}}
+ catch(e){m.textContent='Couldn\'t make the picture. Try again.'}
+ b.disabled=false};
 function renderTaste(){
  const T=TM,list=(pre,min)=>Object.keys(T.W).filter(k=>k.startsWith(pre)&&T.C[k]>=min).map(k=>({l:k.slice(2),w:T.W[k]})).sort((a,b)=>b.w-a.w);
  const bars=(L,el)=>{const mx=Math.max(.4,...L.map(x=>Math.abs(x.w)));$(el).innerHTML=L.length?L.map(x=>`<div class="bar"><span class="bl" title="${esc(x.l)}">${esc(x.l)}</span><span class="tr"><i class="${x.w>=0?'p':'n'}" style="${x.w>=0?'left':'right'}:50%;width:${(Math.abs(x.w)/mx*50).toFixed(1)}%"></i></span><span class="bv">${x.w>=0?'+':'−'}${Math.abs(x.w).toFixed(2)}★</span></div>`).join(''):'<p class="hint">Not enough rated films yet.</p>'};
  const g=list('g:',1.5),ds=list('d:',2),de=list('e:',1.2).sort((a,b)=>parseInt(a.l)-parseInt(b.l));
  bars(g.slice(0,10),'#tg');bars(ds.length>8?[...ds.slice(0,5),...ds.slice(-3)]:ds,'#td');bars(de,'#te');bars(list('c:',1.2).slice(0,8),'#tc');bars(list('l:',1.2).slice(0,8),'#tl');
- $('#tasteH').textContent=g.length>1?`You rate ${g[0].l.toLowerCase()} above your average, ${g[g.length-1].l.toLowerCase()} below`:'Import your ratings to see your taste';
+ renderLife();
  const enr=Object.keys(S.rated).filter(k=>S.films[k]&&S.films[k].ok).length;
  $('#tasteM').textContent=`Built from ${T.n} ratings (${enr} with details so far, average ${T.mu.toFixed(1)}★), ${T.nw} watched films and ${T.nl} likes. Bars show how many stars above or below your average each one runs.`;
  const top=S.watch.filter(k=>S.films[k]&&!S.seen.includes(k)).map(k=>({k,p:pct(k,TM)})).sort((a,b)=>b.p-a.p).slice(0,8);
