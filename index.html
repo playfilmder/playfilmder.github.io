@@ -200,7 +200,7 @@ input:focus,select:focus{border-color:var(--gold);outline:none;box-shadow:0 0 0 
 .sw.img{background-size:cover;background-position:center}
 .sw.img::after{display:none}
 /* photographs: the curtain, the seats, popcorn, reels, the marquee */
-.top{background:linear-gradient(180deg,rgb(10 2 2/.3),rgb(10 2 2/.05) 45%,rgb(10 2 2/.5)),url(img/curtain.jpg) 50% 30%/cover no-repeat,#6e0d12;background-blend-mode:normal}
+.top{background:linear-gradient(180deg,rgb(10 2 2/.3),rgb(10 2 2/.05) 45%,rgb(10 2 2/.5)),url(img/curtain.jpg?v=1cb73ba8) 50% 30%/cover no-repeat,#6e0d12;background-blend-mode:normal}
 .card .ctop{text-shadow:0 1px 6px rgb(0 0 0/.7)}
 .ph{height:130px;margin:-20px -20px 18px;border-radius:13px 13px 0 0;background:linear-gradient(180deg,transparent 40%,#230d0b),var(--ph) var(--pp,center)/cover;border-bottom:1px solid #4a271c}
 .mbox .ph{margin:-22px -22px 16px;height:150px;border-radius:17px 17px 0 0;background:linear-gradient(180deg,transparent 50%,#170907),var(--ph) var(--pp,center)/cover}
@@ -213,18 +213,18 @@ input:focus,select:focus{border-color:var(--gold);outline:none;box-shadow:0 0 0 
 .life .lrow[hidden]{display:none}.life .lrow b{display:block;font:400 clamp(18px,3vw,22px)/1.1 Anton,Impact,sans-serif;color:var(--cream)}.life .lrow span{font-size:13px;color:#d8c6a0}
 .life .lmsg{margin:8px 0 0;font-size:13px;color:#d8c6a0}.life .lmsg:empty{display:none}
 .hero h2.big{margin:0;max-width:22ch;text-shadow:0 2px 18px rgb(0 0 0/.8)}
-.msg{background:linear-gradient(rgb(15 6 4/.8),rgb(15 6 4/.9)),url(img/sleep.jpg) center/cover}
-.seats{height:clamp(140px,22vw,240px);background:linear-gradient(180deg,var(--bg),rgb(18 8 6/.2) 55%,rgb(18 8 6/.5)),url(img/floor.jpg) 50% 20%/cover;margin-top:-30px}
+.msg{background:linear-gradient(rgb(15 6 4/.8),rgb(15 6 4/.9)),url(img/sleep.jpg?v=356500bc) center/cover}
+.seats{height:clamp(140px,22vw,240px);background:linear-gradient(180deg,var(--bg),rgb(18 8 6/.2) 55%,rgb(18 8 6/.5)),url(img/floor.jpg?v=e073dd47) 50% 20%/cover;margin-top:-30px}
 @media(max-width:520px){.hero{min-height:150px;padding:16px}.ph{height:110px}}
 /* each section has its own photograph behind it, dimmed like a theatre */
 .backdrop{position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(120% 80% at 50% 30%,rgb(18 8 6/.3),rgb(18 8 6/.72)),linear-gradient(rgb(18 8 6/.1),rgb(18 8 6/.45)),var(--bgi,none) var(--bgp,center)/cover no-repeat;transition:background-image .3s}
-body:has(#v-tonight:not([hidden])) .backdrop{--bgi:url(img/bg-tonight.jpg);filter:brightness(1.35);background-size:auto,auto,max(100vw,calc(100vh - var(--hh,200px))) auto;background-position:0 0,0 0,50% var(--hh,200px)}
-body:has(#v-discover:not([hidden])) .backdrop{--bgi:url(img/bg-discover.jpg);--bgp:50% 88%;filter:brightness(1.7)}
+body:has(#v-tonight:not([hidden])) .backdrop{--bgi:url(img/bg-tonight.jpg?v=2e33fd15);filter:brightness(1.35);background-size:auto,auto,max(100vw,calc(100vh - var(--hh,200px))) auto;background-position:0 0,0 0,50% var(--hh,200px)}
+body:has(#v-discover:not([hidden])) .backdrop{--bgi:url(img/bg-discover.jpg?v=ba19ddb8);--bgp:50% 88%;filter:brightness(1.7)}
 @media(min-width:881px){body:has(#v-discover:not([hidden])) .backdrop{background-size:auto,auto,100% auto;background-position:0 0,0 0,50% calc(70vh - 112vw)}}
-body:has(#v-together:not([hidden])) .backdrop{--bgi:url(img/bg-together.jpg);--bgp:50% 50%}
-body:has(#v-taste:not([hidden])) .backdrop{--bgi:url(img/bg-taste.jpg);--bgp:50% 45%}
-body:has(#v-import:not([hidden])) .backdrop{--bgi:url(img/bg-import.jpg);--bgp:50% 40%;filter:brightness(1.3)}
-.seats{background:linear-gradient(180deg,rgb(18 8 6/.95),rgb(18 8 6/.25) 35%,rgb(18 8 6/.15)),url(img/floor.jpg) 50% 0/cover no-repeat,#111;border-top:0}
+body:has(#v-together:not([hidden])) .backdrop{--bgi:url(img/bg-together.jpg?v=cbc2332e);--bgp:50% 50%}
+body:has(#v-taste:not([hidden])) .backdrop{--bgi:url(img/bg-taste.jpg?v=39971e28);--bgp:50% 45%}
+body:has(#v-import:not([hidden])) .backdrop{--bgi:url(img/bg-import.jpg?v=f8d11292);--bgp:50% 40%;filter:brightness(1.3)}
+.seats{background:linear-gradient(180deg,rgb(18 8 6/.95),rgb(18 8 6/.25) 35%,rgb(18 8 6/.15)),url(img/floor.jpg?v=e073dd47) 50% 0/cover no-repeat,#111;border-top:0}
 @media(max-width:880px){.stage,.tgrid,.igrid{grid-template-columns:minmax(0,1fr)}.tcols{grid-template-columns:minmax(0,1fr)}.side{max-width:520px;width:100%;margin-inline:auto}}
 @media(max-width:520px){.mrow{flex-wrap:wrap}.mrow input{flex-basis:100%}.mrow .btn{flex:1}.hd{padding-block:18px 12px}.tabs a{padding:8px 10px;font-size:15px}.cmid h3{font-size:34px}.bar{grid-template-columns:7em minmax(0,1fr) 3.8em}.card{--sp:13px}.ctop,.cmid,.cinfo{padding-inline:22px}.match{left:20px}}
 @media(prefers-reduced-motion:reduce){.card,.cb,.prog i{transition:none}.spinner{animation-duration:4s}}
@@ -256,7 +256,7 @@ body:has(#v-import:not([hidden])) .backdrop{--bgi:url(img/bg-import.jpg);--bgp:5
    <p class="hint c">Drag right for your shortlist, left for not tonight (it skips the next two days). Arrow keys work too. About one card in ten is a wildcard: a film that isn't on your watchlist yet, picked for tonight. Swipes never change your taste.</p>
    <p class="hint c lean" id="lean" hidden></p>
   </div>
-  <aside class="side"><div class="ph" style="--ph:url(img/popcorn.jpg);--pp:50% 45%"></div>
+  <aside class="side"><div class="ph" style="--ph:url(img/popcorn.jpg?v=7fae283);--pp:50% 45%"></div>
    <h2>Tonight's shortlist <span id="shortN" class="cnt">0</span></h2>
    <ol id="short" class="short"></ol>
    <div class="srow"><button class="btn red" id="spin">Pick one for me</button><button class="btn ghost" id="clearShort">Clear</button></div>
@@ -282,7 +282,7 @@ body:has(#v-import:not([hidden])) .backdrop{--bgi:url(img/bg-import.jpg);--bgp:5
    </div>
    <p class="hint c">Right saves it to your Filmder watchlist, left means never suggest it again, up if you've already seen it. Swipes here don't change your taste.</p>
   </div>
-  <aside class="side"><div class="ph" style="--ph:url(img/glasses.jpg);--pp:50% 52%"></div>
+  <aside class="side"><div class="ph" style="--ph:url(img/glasses.jpg?v=3489f439);--pp:50% 52%"></div>
    <h2>Saved suggestions <span id="sugN" class="cnt">0</span></h2>
    <ol id="sugl" class="short"></ol>
    <p class="hint">These join your watchlist here, so they show up in Tonight and Together. Tap one to open it on Letterboxd and add it to your watchlist there too.</p>
@@ -292,7 +292,7 @@ body:has(#v-import:not([hidden])) .backdrop{--bgi:url(img/bg-import.jpg);--bgp:5
 
 <section id="v-together" class="view wrap" hidden>
  <div class="tgrid">
-  <div class="panel"><div class="ph" style="--ph:url(img/group.jpg);--pp:50% 40%"></div>
+  <div class="panel"><div class="ph" style="--ph:url(img/group.jpg?v=253ea5ef);--pp:50% 40%"></div>
    <h2 class="big">Watch together</h2>
    <p class="lead">Everyone swipes the same deck in turn, passing the phone. Films the whole group likes come out on top, and films on several people's watchlists get a boost.</p>
    <h3>Who's watching tonight</h3>
@@ -319,7 +319,7 @@ body:has(#v-import:not([hidden])) .backdrop{--bgi:url(img/bg-import.jpg);--bgp:5
 </section>
 
 <section id="v-taste" class="view wrap" hidden>
- <div class="hero life" style="--ph:url(img/reels.jpg)"><div class="lifein"><div class="lab" id="lifeL"></div><h2 class="big" id="tasteH">Your taste</h2><div class="ldir" id="lifeD"></div><p class="lfact" id="lifeF"></p><div class="lrow" id="lifeR" hidden><div><b id="lifeT"></b><span id="lifeS"></span></div><button class="btn red" id="lifeShare">Share</button></div><p class="lmsg" id="lifeM" role="status"></p></div></div>
+ <div class="hero life" style="--ph:url(img/reels.jpg?v=6e33f7f8)"><div class="lifein"><div class="lab" id="lifeL"></div><h2 class="big" id="tasteH">Your taste</h2><div class="ldir" id="lifeD"></div><p class="lfact" id="lifeF"></p><div class="lrow" id="lifeR" hidden><div><b id="lifeT"></b><span id="lifeS"></span></div><button class="btn red" id="lifeShare">Share</button></div><p class="lmsg" id="lifeM" role="status"></p></div></div>
  <p class="hint" id="tasteM"></p>
  <div class="panel most"><h3>What you watch most</h3><p class="hint" id="tmostH"></p><div id="tmost" class="bars most"></div></div>
  <div class="tcols">
@@ -336,7 +336,7 @@ body:has(#v-import:not([hidden])) .backdrop{--bgi:url(img/bg-import.jpg);--bgp:5
 <section id="v-import" class="view wrap" hidden>
  <div class="igrid">
   <div>
-   <div class="hero" style="--ph:url(img/sheet.jpg)"><h2 class="big">Bring in your Letterboxd</h2></div>
+   <div class="hero" style="--ph:url(img/sheet.jpg?v=91af27df)"><h2 class="big">Bring in your Letterboxd</h2></div>
    <ol class="steps">
     <li>On letterboxd.com, open <b>Settings</b>, go to the <b>Data</b> tab and choose <b>Export your data</b>.</li>
     <li>Save the ZIP file it gives you. No need to unzip it.</li>
@@ -359,7 +359,7 @@ body:has(#v-import:not([hidden])) .backdrop{--bgi:url(img/bg-import.jpg);--bgp:5
 <div class="seats" aria-hidden="true"></div>
 
 <div class="modal" id="modal" hidden><div class="mbox" role="dialog" aria-modal="true" aria-labelledby="mtitle">
- <div class="ph" style="--ph:url(img/marquee.jpg);--pp:50% 55%"></div><h2 id="mtitle">Tonight you're watching</h2>
+ <div class="ph" style="--ph:url(img/marquee.jpg?v=30e3e055);--pp:50% 55%"></div><h2 id="mtitle">Tonight you're watching</h2>
  <div id="mcard" class="mcard"></div>
  <div class="mact"><a id="mlink" class="btn ghost" target="_blank" rel="noopener" hidden>Open on Letterboxd</a><button class="btn ghost" id="magain">Pick again</button><button class="btn red" id="mclose">Done</button></div>
 </div></div>
@@ -924,7 +924,7 @@ async function lifePic(){
  const L=LIFE,W=1080,H=1350,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
  try{await Promise.all(['400 120px Anton','400 60px Limelight','400 40px "DM Sans"'].map(f=>document.fonts.load(f)))}catch(e){}
  x.fillStyle='#120806';x.fillRect(0,0,W,H);
- const img=await new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src='img/reels.jpg'});
+ const img=await new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src='img/reels.jpg?v=6e33f7f8'});
  if(img){const sc=Math.max(W/img.width,H/img.height);x.globalAlpha=.9;x.drawImage(img,(W-img.width*sc)/2,(H-img.height*sc)/2,img.width*sc,img.height*sc);x.globalAlpha=1}
  let g=x.createLinearGradient(0,0,W,0);g.addColorStop(0,'rgba(14,5,3,.95)');g.addColorStop(.7,'rgba(14,5,3,.7)');g.addColorStop(1,'rgba(14,5,3,.45)');x.fillStyle=g;x.fillRect(0,0,W,H);
  const wrap=(t,font,max)=>{x.font=font;const out=[];let line='';t.split(' ').forEach(w=>{const tr=line?line+' '+w:w;if(x.measureText(tr).width>max&&line){out.push(line);line=w}else line=tr});if(line)out.push(line);return out};
@@ -1471,7 +1471,7 @@ function ptyToast(t){const e=$('#ptyT');e.textContent=t;e.classList.add('on');cl
 
 /* ---- screens ---- */
 document.head.appendChild(Object.assign(document.createElement('style'),{textContent:`
-.pty{position:fixed;inset:0;z-index:15;overflow:hidden auto;overscroll-behavior:contain;background:linear-gradient(rgb(18 8 6/.72),rgb(18 8 6/.94) 70%),url(img/bg-together.jpg) 50% 0/cover,var(--bg)}
+.pty{position:fixed;inset:0;z-index:15;overflow:hidden auto;overscroll-behavior:contain;background:linear-gradient(rgb(18 8 6/.72),rgb(18 8 6/.94) 70%),url(img/bg-together.jpg?v=cbc2332e) 50% 0/cover,var(--bg)}
 .ptyh{position:sticky;top:0;z-index:6;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 16px;background:linear-gradient(rgb(10 3 2/.95),rgb(10 3 2/.8));border-bottom:1px solid var(--line)}
 .ptyh b{font:400 22px/1 Limelight,Anton,serif;color:#ffe9e4;text-shadow:0 0 10px #ff2a2a}.ptyh .btn{min-height:44px;padding:6px 14px}
 .ptyb{max-width:560px;margin-inline:auto;padding:18px 16px 60px}.ptyb>.panel+.panel{margin-top:16px}
