@@ -859,7 +859,7 @@ async function loadFriend(files,id){
   if(S.friends.some(F=>F.sample)){S.friends=S.friends.filter(F=>!F.sample);for(const k in S.films){const f=S.films[k];for(const x of ['fw','fl'])if(f[x])f[x]=f[x].filter(i=>!/^s\d$/.test(i))}}
   let F=id&&S.friends.find(F=>F.id===id);
   if(!F){const m=(files[0]&&files[0].name||'').match(/letterboxd-(.+?)-\d{4}-\d{2}/i);F={id:'f'+Date.now().toString(36),name:m?m[1].slice(0,30):`Friend ${S.friends.length+1}`,on:true,watch:[],rated:{}};S.friends.push(F)}
-  F.watch=[...new Set(d.watch.map(addFilm))];F.rated={};d.rated.forEach(r=>F.rated[addFilm(r)]=r.r);flagsFriend(d,F.id);await acFill();
+  F.watch=[...new Set(d.watch.map(addFilm))];F.rated={};d.rated.forEach(r=>F.rated[addFilm(r)]=r.r);flagsFriend(d,F.id);await catFill();
   prune();retaste();renderAll();save(true);$('#fstat').textContent=`Loaded ${fnm(F)}: ${F.watch.length} on their watchlist, ${d.watched.length} watched, ${d.rated.length} rated, ${d.liked.length} liked. You can rename them above.`;enrich()}
  catch(e){$('#fstat').textContent='That file didn\'t look like a Letterboxd export. Use the ZIP from Settings, Data, Export your data.'}}
 function renderFriend(){
@@ -983,6 +983,16 @@ async function readExport(files){
  const watched=rows('watched.csv').map(r=>({n:r.Name,y:r.Year,u:r['Letterboxd URI']})).filter(r=>r.n);
  const liked=rows('likes.csv').map(r=>({n:r.Name,y:r.Year,u:r['Letterboxd URI']})).filter(r=>r.n);
  return{watch,rated,watched,liked}}
+/* the film catalogue (catalog.json, from TMDB): genres, country, director, runtime and poster for about 7,300 films.
+   It fills in films that have no details yet, and never overwrites details that are already there. */
+let catP=null;
+const catLoad=()=>catP||(catP=fetch('catalog.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(c=>{const m=new Map();c.f.forEach(r=>m.set(key(r[0],r[1]),r));return{m,g:c.g,p:c.p}}).catch(()=>{catP=null;return null}));
+function catPut(f,r,g){if(!f.ok)details(f,{g:r[4].map(i=>g[i]),m:r[5],rt:r[6],d:r[7],c:r[8],l:r[9],t:r[10]});else if(f.t==null)Object.assign(f,{t:r[10],rt:r[6]||null,m:r[5]});f.tm=r[2];if(!f.pu&&typeof r[3]==='string'&&/^\/[\w.-]+$/.test(r[3]))f.pu=r[3]}
+async function catFill(){
+ const C=await catLoad(),me=S;let n=0;if(!C)return 0;
+ for(const k in me.films){const f=me.films[k];if(f.ok&&f.pu&&f.t!=null)continue;const y=+f.y||0,r=C.m.get(k)||(y&&(C.m.get(key(f.n,y-1))||C.m.get(key(f.n,y+1))));if(r){const was=f.ok;catPut(f,r,C.g);if(!was)n++}}
+ return n}
+async function catBoot(){const me=S;if(me.sample)return;const n=await catFill();if(S===me&&n){retaste();renderAll();save(true)}}
 function addFilm(r){const k=key(r.n,r.y);if(!S.films[k])S.films[k]={k,n:String(r.n).slice(0,200),y:String(r.y||'').slice(0,4),ok:false};if(r.u&&/^https:\/\//.test(r.u))S.films[k].u=String(r.u).slice(0,200);return k}
 function prune(){const keep=new Set([...S.watch,...Object.keys(S.rated),...S.friends.flatMap(F=>[...F.watch,...Object.keys(F.rated)]),...S.short.map(x=>x.k)]);
  for(const k in S.films){const f=S.films[k];if(f.fw&&!f.fw.length)delete f.fw;if(f.fl&&!f.fl.length)delete f.fl;if(!keep.has(k)&&!f.w&&!f.lk&&!f.fw&&!f.fl)delete S.films[k]}}
@@ -1573,7 +1583,7 @@ function ptyData(){if($('#ptyW')){const c=document.querySelector('input[name=pty
 /* phone copy only: accounts. Each person has their own lists, swipes and suggestions, kept in this browser.
    AC = {cur, list:[{id,name,auto}]} and acKey() are set up next to LS, before the saved state is read.
    Ids: 'mia' and the bundled friends' ids come with the page (data.json); accounts made here start with 'u'. */
-let ACD=null,acCatP=null,acScr='',acNet=null,acTick=0;
+let ACD=null,acScr='',acNet=null,acTick=0;
 const acMine=()=>AC.list.find(a=>a.id===AC.cur),acName=()=>(acMine()||{}).name||PTY_OWNER;
 const acStore=()=>ptyPut('filmder-accounts',AC);
 /* browsers give a site about 5 MB. Films that are only marked as seen are saved without the parts the
@@ -1584,12 +1594,7 @@ function acPack(s){const on=new Set([...s.watch,...Object.keys(s.rated),...s.sho
 function acSave(){if(!LS)return true;try{localStorage.setItem(LS,JSON.stringify(acPack(S)));return true}catch(e){note('Filmder\'s storage on this phone is full, so recent changes aren\'t being saved. Remove an account nobody uses here.');return false}}
 
 /* ---- the catalogue: details and posters for well-known films, so nobody needs a key ---- */
-const acCat=()=>acCatP||(acCatP=fetch('catalog.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(c=>{const m=new Map();c.f.forEach(r=>m.set(key(r[0],r[1]),r));return{m,g:c.g,p:c.p}}).catch(()=>{acCatP=null;return null}));
-function acPut(f,r,g){if(!f.ok)details(f,{g:r[4].map(i=>g[i]),m:r[5],rt:r[6],d:r[7],c:r[8],l:r[9],t:r[10]});else if(f.t==null)Object.assign(f,{t:r[10],rt:r[6]||null,m:r[5]});f.tm=r[2];if(!f.pu&&tPath(r[3]))f.pu=r[3]}
-async function acFill(){
- const C=await acCat(),me=S;if(!C)return;
- for(const k in me.films){const f=me.films[k];if(f.ok&&f.pu&&f.t!=null)continue;const y=+f.y||0,r=C.m.get(k)||(y&&(C.m.get(key(f.n,y-1))||C.m.get(key(f.n,y+1))));if(r)acPut(f,r,C.g)}
- me.cv=AC_CV}
+async function acFill(){const me=S;await catFill();me.cv=AC_CV}
 /* films the catalogue doesn't have: look them up too, if this phone has a TMDB key */
 async function acRest(){
  if(!TK)return;const me=S,ks=[...new Set([...me.watch,...Object.keys(me.rated)])].filter(k=>me.films[k]&&!me.films[k].ok).slice(0,400);if(!ks.length)return;
@@ -1597,10 +1602,10 @@ async function acRest(){
  if(S===me){retaste();renderAll();save(true)}}
 /* suggestions without a key: the best-reviewed catalogue films that fit this person's taste */
 async function acSuggest(seed,extra){
- const C=await acCat();if(!C)throw new Error('catalogue');
+ const C=await catLoad();if(!C)throw new Error('catalogue');
  const idx=knownIdx(),skip=new Set([...S.sug.map(x=>x.k),...Object.keys(S.dx)]),u=usual(),c=[];let i=0;
  /* the first C.p films are the well-known ones; the rest only fill in details */
- for(const [k,r] of C.m){if(i++>=C.p)break;if(r[11]<6.9||r[6]<40||!r[3]||skip.has(k)||isKnown(idx,r[0],+r[1]))continue;const f=S.films[k]||{k,n:r[0],y:r[1],ok:false};if(!f.ok)acPut(f,r,C.g);c.push({k,f,s:pct2(f)+14*(r[11]-7)+Math.random()*12-(TM.n||TM.nl?0:i/25)})}
+ for(const [k,r] of C.m){if(i++>=C.p)break;if(r[11]<6.9||r[6]<40||!r[3]||skip.has(k)||isKnown(idx,r[0],+r[1]))continue;const f=S.films[k]||{k,n:r[0],y:r[1],ok:false};if(!f.ok)catPut(f,r,C.g);c.push({k,f,s:pct2(f)+14*(r[11]-7)+Math.random()*12-(TM.n||TM.nl?0:i/25)})}
  c.sort((a,b)=>b.s-a.s);
  /* moodFilter reads films from S, so lend it the candidates, then keep only the ones used */
  const had=new Set(Object.keys(S.films));c.forEach(x=>{if(!had.has(x.k))S.films[x.k]=x.f});
@@ -1761,8 +1766,8 @@ deckD.show(msg('Find something new','Pick where suggestions come from, then deal
   const st=await db.doc(`data/users/${id}/state`).get();
   if(st.exists){const d=JSON.parse(JSON.stringify(st.data()));const films={};
    for(let i=0;i<(d.fc||0);i++){const p=await db.doc(`data/users/${id}/f${i}`).get();if(p.exists)Object.assign(films,JSON.parse(JSON.stringify(p.data().films||{})))}
-   clearTimeout(tm);note('');S=norm({...d,films});retaste();renderAll();deal();try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}}
-  else{clearTimeout(tm);note('');if(!S.sample)save(true)}
+   clearTimeout(tm);note('');S=norm({...d,films});retaste();renderAll();deal();try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}catBoot()}
+  else{clearTimeout(tm);note('');if(!S.sample)save(true);catBoot()}
  }catch(e){}
 })();
 }
