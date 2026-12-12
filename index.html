@@ -887,7 +887,7 @@ function renderGroupTaste(M){
 const LCN={USA:'American',UK:'British',France:'French',Italy:'Italian',Israel:'Israeli',Japan:'Japanese','South Korea':'Korean',Korea:'Korean',Germany:'German','West Germany':'German','East Germany':'German',Spain:'Spanish','Hong Kong':'Hong Kong',China:'Chinese',Taiwan:'Taiwanese',Canada:'Canadian',Australia:'Australian',Mexico:'Mexican',Sweden:'Swedish',Denmark:'Danish',Norway:'Norwegian',Finland:'Finnish',Iceland:'Icelandic',Iran:'Iranian',India:'Indian',Brazil:'Brazilian',Argentina:'Argentine',Ireland:'Irish',Belgium:'Belgian',Netherlands:'Dutch',Poland:'Polish',USSR:'Soviet','Soviet Union':'Soviet',Russia:'Russian',Romania:'Romanian',Hungary:'Hungarian',Czechoslovakia:'Czechoslovak','Czech Republic':'Czech',Czechia:'Czech',Greece:'Greek',Turkey:'Turkish','New Zealand':'New Zealand',Switzerland:'Swiss',Austria:'Austrian',Portugal:'Portuguese',Thailand:'Thai',Philippines:'Filipino',Chile:'Chilean',Colombia:'Colombian',Senegal:'Senegalese',Palestine:'Palestinian',Lebanon:'Lebanese',Egypt:'Egyptian','South Africa':'South African',Cuba:'Cuban',Georgia:'Georgian',Yugoslavia:'Yugoslav',Serbia:'Serbian',Ukraine:'Ukrainian',Indonesia:'Indonesian',Vietnam:'Vietnamese',Nigeria:'Nigerian',Peru:'Peruvian',Bulgaria:'Bulgarian',Croatia:'Croatian',Estonia:'Estonian',Lithuania:'Lithuanian',Latvia:'Latvian',Slovakia:'Slovak',Slovenia:'Slovenian',Bosnia:'Bosnian',Morocco:'Moroccan',Tunisia:'Tunisian',Algeria:'Algerian',Jordan:'Jordanian',Syria:'Syrian',Iraq:'Iraqi',Pakistan:'Pakistani',Bangladesh:'Bangladeshi',Malaysia:'Malaysian',Singapore:'Singaporean',Venezuela:'Venezuelan',Uruguay:'Uruguayan'};
 const LGN={Animation:'animated movie',Documentary:'documentary',History:'historical movie',Western:'western','Sci-Fi':'sci-fi movie'},LGP={Comedy:'comedies',Drama:'dramas',Thriller:'thrillers',Romance:'romances',Documentary:'documentaries',Western:'westerns',Mystery:'mysteries',Animation:'animated films','Sci-Fi':'sci-fi films'};
 function lifeData(){
- const seen=[],liked=[];for(const k in S.films){const f=S.films[k];if(f.w||k in S.rated){seen.push(f);if(f.lk)liked.push(f)}}
+ const seen=[],liked=[],sk=[];for(const k in S.films){const f=S.films[k];if(f.w||k in S.rated){seen.push(f);sk.push(k);if(f.lk)liked.push(f)}}
  const nw=seen.length,nl=liked.length,ok=seen.filter(f=>f.ok),lok=liked.filter(f=>f.ok);if(S.sample||nw<10||ok.length<10)return{nw,none:true};
  const dirs=f=>String(f.d||'').split(/\s*,\s*/).filter(x=>x&&x!=='Unknown'),cn=f=>f.c&&f.c!=='Unknown'?[f.c]:[],dec=f=>f.y?[decade(+f.y)]:[],sub=f=>f.l&&f.l!=='Unknown'?[f.l==='English'?'en':'x']:[];
  const tally=(fn,L)=>{const m=new Map();L.forEach(f=>fn(f).forEach(x=>m.set(x,(m.get(x)||0)+1)));return m};
@@ -908,8 +908,9 @@ function lifeData(){
  if(sb&&sb.l>=10&&sl>=2*sw)F.push([4,`Only ${pc(sw)}% of what you watch has subtitles, but ${pc(sl)}% of what you like does. Read more, scroll less.`]);
  F.push([9,nl?`You liked 1 in ${Math.max(1,Math.round(nw/nl))} films you watched. Tough crowd.`:`You've watched ${nw.toLocaleString()} films and liked none of them. Not even one?`]);
  const fact=F.sort((a,b)=>a[0]-b[0])[0][1];
- /* watch time: films with a known runtime, scaled up for the few without one */
- const rts=seen.map(f=>+f.rt||0).filter(x=>x>0),mins=rts.length?rts.reduce((a,b)=>a+b,0)*nw/rts.length:0,days=mins/1440;
+ /* watch time: TMDB's runtime from the catalogue (the one Letterboxd shows), else the saved one; scaled up for the few with neither */
+ if(!CATV)catLoad();
+ const rts=seen.map((f,i)=>{const r=CATV&&catRow(CATV,sk[i],f);return r&&+r[6]>0?+r[6]:+f.rt||0}).filter(x=>x>0),mins=rts.length?rts.reduce((a,b)=>a+b,0)*nw/rts.length:0,days=mins/1440;
  const time=days>=2?`${Math.round(days).toLocaleString()} days of your life`:`${Math.max(1,Math.round(mins/60))} hours of your life`;
  return{nw,art,head,dir:D?D.x:'',fact,time,sub:`watching ${nw.toLocaleString()} films, nonstop`}}
 let LIFE=null;
@@ -985,12 +986,14 @@ async function readExport(files){
  return{watch,rated,watched,liked}}
 /* the film catalogue (catalog.json, from TMDB): genres, country, director, runtime and poster for about 7,300 films.
    It fills in films that have no details yet, and never overwrites details that are already there. */
-let catP=null;
-const catLoad=()=>catP||(catP=fetch('catalog.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(c=>{const m=new Map();c.f.forEach(r=>m.set(key(r[0],r[1]),r));return{m,g:c.g,p:c.p}}).catch(()=>{catP=null;return null}));
+let catP=null,CATV=null;
+const catLoad=()=>catP||(catP=fetch('catalog.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(c=>{const m=new Map();c.f.forEach(r=>m.set(key(r[0],r[1]),r));CATV={m,g:c.g,p:c.p};setTimeout(()=>{try{renderLife()}catch(e){}},0);return CATV}).catch(()=>{catP=null;return null}));
 function catPut(f,r,g){if(!f.ok)details(f,{g:r[4].map(i=>g[i]),m:r[5],rt:r[6],d:r[7],c:r[8],l:r[9],t:r[10]});else if(f.t==null)Object.assign(f,{t:r[10],rt:r[6]||null,m:r[5]});f.tm=r[2];if(!f.pu&&typeof r[3]==='string'&&/^\/[\w.-]+$/.test(r[3]))f.pu=r[3]}
+/* a film's catalogue row: same title and year, or a year either side */
+const catRow=(C,k,f)=>{const y=+f.y||0;return C.m.get(k)||(y&&(C.m.get(key(f.n,y-1))||C.m.get(key(f.n,y+1))))||null};
 async function catFill(){
  const C=await catLoad(),me=S;let n=0;if(!C)return 0;
- for(const k in me.films){const f=me.films[k];if(f.ok&&f.pu&&f.t!=null)continue;const y=+f.y||0,r=C.m.get(k)||(y&&(C.m.get(key(f.n,y-1))||C.m.get(key(f.n,y+1))));if(r){const was=f.ok;catPut(f,r,C.g);if(!was)n++}}
+ for(const k in me.films){const f=me.films[k];if(f.ok&&f.pu&&f.t!=null)continue;const r=catRow(C,k,f);if(r){const was=f.ok;catPut(f,r,C.g);if(!was)n++}}
  return n}
 async function catBoot(){const me=S;if(me.sample)return;const n=await catFill();if(S===me&&n){retaste();renderAll();save(true)}}
 function addFilm(r){const k=key(r.n,r.y);if(!S.films[k])S.films[k]={k,n:String(r.n).slice(0,200),y:String(r.y||'').slice(0,4),ok:false};if(r.u&&/^https:\/\//.test(r.u))S.films[k].u=String(r.u).slice(0,200);return k}
